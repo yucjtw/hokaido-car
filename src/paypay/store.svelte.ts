@@ -1,8 +1,8 @@
-import { defaultSettings, type Settings } from './campaigns'
+import { STORAGE_KEY, defaultSettings, type Settings } from './campaigns'
 import type { Entry } from './ledger'
 
-// A static GitHub Pages site has no server, so records live in this browser only.
-const KEY = 'hokaido-paypay-v1'
+// A static GitHub Pages site has no server, so records live in this browser only, one key per trip.
+const KEY = STORAGE_KEY
 
 interface Saved {
   settings: Settings

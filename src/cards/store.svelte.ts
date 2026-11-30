@@ -1,7 +1,8 @@
+import { STORAGE_KEY } from './cards'
 import { defaultSettings, type Entry, type Settings } from './ledger'
 
-// A static GitHub Pages site has no server, so records live in this browser only.
-const KEY = 'hokaido-cards-v1'
+// A static GitHub Pages site has no server, so records live in this browser only, one key per trip.
+const KEY = STORAGE_KEY
 
 interface Saved {
   settings: Settings

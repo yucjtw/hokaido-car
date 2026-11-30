@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { CHECKED_ON, campaigns, periodLabel, tripPeriods, unavailable } from './campaigns'
+  import { CHECKED_ON, ROUNDING_NOTE, campaigns, periodLabel, tripPeriods, unavailable } from './campaigns'
   import { exportJson, importJson, save, store } from './store.svelte'
 
   // Campaigns whose total budget can run out, once each (fee waivers have no budget).
@@ -140,7 +140,7 @@
     {/each}
   </ul>
   <p class="hint">
-    活動條件查詢於 {CHECKED_ON}。全點、台新 Point 官方都是 1 點 = NT$1。取整依官方：玉山每筆捨去到元、全支付帳戶加碼每筆四捨五入、全支付主活動每月合併後四捨五入（這裡不取整），其餘未說明；實際以各錢包為準。
+    活動條件查詢於 {CHECKED_ON}。全點、台新 Point 官方都是 1 點 = NT$1。{ROUNDING_NOTE}；實際以各錢包為準。
   </p>
 </section>
 

@@ -1,0 +1,28 @@
+{
+  "name": "東京 PayPay",
+  "short_name": "東京 PayPay",
+  "start_url": "./paypay-tokyo.html",
+  "scope": "./paypay-tokyo.html",
+  "display": "standalone",
+  "lang": "zh-Hant-TW",
+  "background_color": "#f4f2ee",
+  "theme_color": "#f4f2ee",
+  "icons": [
+    {
+      "src": "./icon-paypay-tokyo-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-paypay-tokyo-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-paypay-tokyo-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

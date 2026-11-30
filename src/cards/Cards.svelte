@@ -60,9 +60,9 @@
     </div>
 
     <p class="meta">
-      飯店櫃台要在當地用日圓、當面刷卡或感應；付款連結、OTA、網路預付不一定算實體交易。可能在櫃台付款：{counterHotels
-        .map((h) => `${h.name}（${h.dates}）`)
-        .join('、')}。
+      飯店櫃台要在當地用日圓、當面刷卡或感應；付款連結、OTA、網路預付不一定算實體交易。{#if counterHotels.length}可能在櫃台付款：{counterHotels
+          .map((h) => `${h.name}（${h.dates}）`)
+          .join('、')}。{/if}
     </p>
   {:else}
     <Settings />
