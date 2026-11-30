@@ -113,8 +113,9 @@ const cards: Card[] = [
   {
     id: 'cube-jcb',
     name: '國泰世華 CUBE JCB 卡「JCB冬日遊」',
-    base: 3.5,
-    bonuses: [],
+    // The rate without this plan depends on the plan picked that day, so it is not counted.
+    base: 0,
+    bonuses: [{ name: 'JCB冬日遊 日本實體 3.5%', rate: 3.5, period: 'campaign' }],
     requires: {
       kind: 'once',
       label: '已切換「JCB冬日遊」',
@@ -124,7 +125,7 @@ const cards: Card[] = [
     scope: '日本實體店面（面對面交易，商店國別日本或日圓計價）；飯店櫃台官方沒排除也沒明說',
     wallet: 'Apple Pay 也算；官方沒寫 Google Pay',
     conditions: [
-      '只限 CUBE JCB 卡，活動 12/1–12/31，沒有每月回饋上限',
+      '只限 CUBE JCB 卡，活動 12/1–12/31，沒有每月回饋上限；沒切換時依當天方案，這頁算 0%',
       '不算：百貨專櫃、期間限定快閃店、禮品卡、第三方支付、網購、儲值',
       '部分指定店家最高 5%；愛電王領券再加 6.7%（上限 400 點）、MITSUI 商場領券再加 1.7%（上限 500 點），這頁沒算進去',
     ],
@@ -134,7 +135,8 @@ const cards: Card[] = [
     id: 'ubot-jiho',
     name: '聯邦吉鶴卡',
     base: 2.5,
-    bonuses: [{ name: '日本實體感應加碼 1.5%（單筆滿 NT$100）', rate: 1.5, cap: 600, period: 'calendar', min: 100 }],
+    // Leaves out the NT$100 minimum, so the 1.5% counts in the rate shown before an amount is typed.
+    bonuses: [{ name: '日本實體感應加碼 1.5%（單筆滿 NT$100）', rate: 1.5, cap: 600, period: 'calendar' }],
     requires: { kind: 'once', label: '已登錄', how: '登錄名額不限，登錄一次即可，但不補算登錄前的月份' },
     unit: '回饋金',
     scope: '日圓消費 2.5% 不限實體；加碼限日本實體店面感應付款',
@@ -151,8 +153,9 @@ const cards: Card[] = [
   {
     id: 'richart',
     name: '台新 Richart 卡「玩旅刷」',
-    base: 3.3,
-    bonuses: [],
+    // The rate without this plan depends on the plan picked, so it is not counted.
+    base: 0,
+    bonuses: [{ name: '玩旅刷 海外 3.3%', rate: 3.3, period: 'campaign' }],
     requires: {
       kind: 'once',
       label: '已切換「玩旅刷」',
@@ -160,7 +163,7 @@ const cards: Card[] = [
     },
     unit: '台新 Point',
     scope: '海外消費，實體與線上都算',
-    conditions: ['要設定台新帳戶自動扣繳才有 3.3%，否則最高 1.3%', '官方頁面沒寫上限'],
+    conditions: ['要設定台新帳戶自動扣繳才有 3.3%，否則最高 1.3%', '官方頁面沒寫上限', '沒切換玩旅刷時依當天方案，這頁算 0%'],
     link: 'https://www.taishinbank.com.tw/TSB/personal/credit/intro/overview/cg047/card001/',
   },
 ]

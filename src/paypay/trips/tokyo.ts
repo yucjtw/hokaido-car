@@ -18,10 +18,10 @@ const QY_NOTICE: FullNotice = {
 const QY_ANY = 'https://event2023.pluspay.com.tw/261001-1231-PayPay-cashback'
 const QY_SPEND = 'https://event2023.pluspay.com.tw/261001-1231-PayPay-spend_and_get'
 const QY_ESUN = 'https://event2023.pluspay.com.tw/2026paypay_esun_Q4'
-const TAISHIN = 'https://mkp.taishinbank.com.tw/TsCms/marketing/expose/WM_20260128095425540/index.html'
 
 const campaigns: Record<string, Campaign> = {
   ...base,
+  // taishin_fee keeps the Hokkaido end date 2027-03-31; on 12/1 the official page says only 「現行免1.5%」 with no end date.
   px_reg4: {
     ...base.px_reg4,
     budget: `${base.px_reg4.budget}。個人上限 120 點是整個活動 10/1–12/31 共用，北海道行程已拿到的要扣掉`,
@@ -41,11 +41,27 @@ const campaigns: Record<string, Campaign> = {
     fullNotice: QY_NOTICE,
     noticeKeywords: '國泰世華、15%、_12月',
   },
-  // The official page gives no end date for the fee waiver ("現行免1.5%").
-  taishin_fee: feeWaiver('taishin_fee', '2026-07-01', '2026-12-31', TAISHIN),
   taishin_new: {
     ...base.taishin_new,
     budget: `${base.taishin_new.budget}；註冊在 12 月以前的人，12 月沒有這段`,
+    register: {
+      ...base.taishin_new.register!,
+      title: '台新 Pay+｜新戶加碼 6.2%',
+      how: '限從沒註冊過台新 Pay+ 的人，只算註冊當月的消費；12 月才註冊的才勾',
+    },
+  },
+  // On the Tokyo page only December can be ticked, so the 6.2% (sign-up month only) and the monthly
+  // 60 points (any month after signing up) need separate ticks.
+  taishin_new_big: {
+    ...base.taishin_new_big,
+    register: {
+      key: 'taishin_registered',
+      title: '台新 Pay+｜新戶單筆滿 NT$3,000 送 60 點',
+      how: '限新戶，註冊後每月一次；10 月或 11 月就註冊的也勾',
+      done: '時已註冊',
+      missing: '未註冊',
+      carries: true,
+    },
   },
   esun_cash: {
     ...base.esun_cash,
@@ -121,7 +137,7 @@ const plans: Plan[] = [
     wallet: '全盈+PAY',
     source: '錢包餘額或任一銀行帳戶（滿額 12%）',
     campaignIds: ['qy_spend12'],
-    tip: '門檻算本月所有全盈+PAY 付款（含國泰、玉山帳戶那幾列）；12% 只算記在這列的付款，因為能不能和其他全盈活動同時拿官方沒寫。用錢包餘額付是否免 1.5% 手續費也沒寫',
+    tip: '門檻算本月記在任何全盈+PAY 列的付款；12% 只算記在這列的付款，因為能不能和其他全盈活動同時拿官方沒寫。用錢包餘額付是否免 1.5% 手續費也沒寫',
   },
   {
     id: 'qy-any',

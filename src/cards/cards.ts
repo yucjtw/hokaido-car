@@ -8,7 +8,9 @@ import type { Card, Period } from './types'
 export * from './types'
 
 const trips = { hokkaido, tokyo }
-const trip = trips[(document.documentElement.dataset.trip ?? 'hokkaido') as keyof typeof trips]
+const tripName = document.documentElement.dataset.trip
+if (tripName !== 'hokkaido' && tripName !== 'tokyo') throw new Error(`<html data-trip> must be hokkaido or tokyo, got ${tripName}`)
+const trip = trips[tripName]
 
 export const STORAGE_KEY = trip.storageKey
 export const CHECKED_ON = trip.checkedOn

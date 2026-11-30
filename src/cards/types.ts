@@ -10,8 +10,8 @@ export type Period = 'calendar' | 'billing' | 'campaign'
 export interface Bonus {
   name: string
   rate: number
-  /** Most reward per period, in the card's points (NT$1 each). */
-  cap: number
+  /** Most reward per period, in the card's points (NT$1 each); no cap when left out. */
+  cap?: number
   period: Period
   /** Smallest single payment in NT$ that earns this bonus; smaller ones get only the base rate. */
   min?: number

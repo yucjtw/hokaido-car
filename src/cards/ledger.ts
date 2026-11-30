@@ -36,7 +36,7 @@ export function bonusesOn(card: Card, s: Settings, date: string): boolean {
 function bonusFor(card: Card, i: number, ntd: number, date: string, used: Used): number {
   const b = card.bonuses[i]
   if (b.min && ntd < b.min) return 0
-  return Math.min((ntd * b.rate) / 100, Math.max(0, b.cap - (used.get(usedKey(card, i, date)) ?? 0)))
+  return Math.min((ntd * b.rate) / 100, Math.max(0, (b.cap ?? Infinity) - (used.get(usedKey(card, i, date)) ?? 0)))
 }
 
 export interface Ledger {
@@ -105,7 +105,7 @@ export function cardStatus(
   const on = bonusesOn(card, s, day)
   const bonuses: BonusStatus[] = card.bonuses.map((bonus, i) => {
     const used = ledger.used.get(usedKey(card, i, day)) ?? 0
-    const remaining = Math.max(0, bonus.cap - used)
+    const remaining = Math.max(0, (bonus.cap ?? Infinity) - used)
     return {
       bonus,
       on,
@@ -127,8 +127,9 @@ export function cardStatus(
     : null
 
   let hold: CardStatus['hold'] = null
-  if (always.length) {
-    const first = always.reduce((a, b) => (b.spendLeft < a.spendLeft ? b : a))
+  const capped = always.filter((b) => b.spendLeft !== Infinity)
+  if (capped.length) {
+    const first = capped.reduce((a, b) => (b.spendLeft < a.spendLeft ? b : a))
     const afterRate =
       card.base + always.filter((b) => b.spendLeft > first.spendLeft).reduce((sum, b) => sum + b.bonus.rate, 0)
     hold = { ntd: first.spendLeft, afterRate, by: first.bonus.name }

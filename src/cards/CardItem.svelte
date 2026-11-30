@@ -109,11 +109,15 @@
         {#if !b.on && card.requires}
           <p>{card.requires.how}；做到後到「設定」勾選才會計入</p>
         {/if}
-        <p>
-          {b.periodText}：已拿 {reward(b.used, card.unit)} / {reward(b.bonus.cap, card.unit)}
-          {#if b.on && b.remaining > 0}，還可刷 <b>{yenFor(b.spendLeft, rate)}</b>{/if}
-          {#if b.reset}<small>（{dateWithWeekday(b.reset)}重置）</small>{/if}
-        </p>
+        {#if b.bonus.cap !== undefined}
+          <p>
+            {b.periodText}：已拿 {reward(b.used, card.unit)} / {reward(b.bonus.cap, card.unit)}
+            {#if b.on && b.remaining > 0}，還可刷 <b>{yenFor(b.spendLeft, rate)}</b>{/if}
+            {#if b.reset}<small>（{dateWithWeekday(b.reset)}重置）</small>{/if}
+          </p>
+        {:else}
+          <p>沒有回饋上限</p>
+        {/if}
       </li>
     {/each}
   </ul>

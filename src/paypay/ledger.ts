@@ -144,6 +144,8 @@ export interface PlanStatus {
   rate: number
   /** Per-payment minimums that raise the rate, lowest first, with the rate a payment of exactly that NT$ gets. */
   large: { min: number; rate: number }[]
+  /** Campaigns waiting on a monthly threshold: NT$ still to pay this month, and the rate they add after. */
+  monthWait: { left: number; rate: number }[]
   feeRate: number
   /** NT$ that keeps `rate`, then `afterRate` applies. null when nothing caps it. */
   hold: { ntd: number; afterRate: number; by: string } | null
@@ -243,6 +245,9 @@ export function planStatus(
       // NT$1 of slack, so a yen amount that converts to NT$1,000.02 does not warn.
       else if (!st.full && st.perTxnSpend !== null && ntd - st.perTxnSpend >= 1)
         notes.push(`超過 ${st.campaign.name} 的單筆上限`)
+      const pending = ledger.month.pending.get(`${st.campaign.id}:${day.slice(0, 7)}`) ?? 0
+      if (!st.full && st.monthLeft > 0 && ntd >= st.monthLeft && pending > 0)
+        notes.push(`這筆跨過門檻，回饋含本月之前 NT$${Math.round(pending).toLocaleString()} 的 ${st.rate}%`)
     }
     // Every plan pays its rewards in one unit; fee waivers are counted apart.
     const unit = statuses.find((st) => !st.campaign.fee)?.campaign.unit ?? 'NT$'
@@ -267,6 +272,7 @@ export function planStatus(
     campaigns: statuses,
     rate,
     large,
+    monthWait: active.filter((st) => st.monthLeft > 0).map((st) => ({ left: st.monthLeft, rate: st.rate })),
     feeRate,
     hold,
     hidden: rewardCampaigns.length > 0 && rewardCampaigns.every((st) => st.full),

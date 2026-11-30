@@ -47,10 +47,12 @@ export function save() {
 }
 
 export function exportJson(): string {
-  return JSON.stringify(store)
+  return JSON.stringify({ ...store, trip: STORAGE_KEY })
 }
 
 export function importJson(raw: string) {
+  // Backups made before trips were split have no trip field, and they all came from the Hokkaido page.
+  if ((JSON.parse(raw)?.trip ?? 'hokaido-cards-v1') !== STORAGE_KEY) throw new Error('不是這個頁面的備份')
   const data = parse(raw)
   store.settings = data.settings
   store.entries = data.entries

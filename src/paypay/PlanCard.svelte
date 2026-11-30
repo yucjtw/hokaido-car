@@ -82,7 +82,11 @@
 </script>
 
 <!-- With an amount typed at the top, the header shows what that payment really earns. -->
-<article class:spent={status.preview ? status.preview.reward === 0 : status.rate === status.feeRate && !status.large.length}>
+<article
+  class:spent={status.preview
+    ? status.preview.reward === 0
+    : status.rate === status.feeRate && !status.large.length && !status.monthWait.length}
+>
   <header>
     <span class="rank">{rank}</span>
     <div class="title">
@@ -98,6 +102,7 @@
         <strong>{pct(status.rate)}</strong>
         {#if status.feeRate}<small>含免手續費 {pct(status.feeRate)}</small>{/if}
         {#each status.large as l (l.min)}<small>單筆滿 {yenAtLeast(l.min, rate)} {pct(l.rate)}</small>{/each}
+        {#each status.monthWait as w (w.left)}<small>本月再刷 {yenAtLeast(w.left, rate)} 後 +{pct(w.rate)}</small>{/each}
       {/if}
     </div>
   </header>
