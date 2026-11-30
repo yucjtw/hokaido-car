@@ -1,7 +1,7 @@
 // PayPay cashback campaigns for Taiwanese wallets during the Tokyo trip, 12/1–12/9 (paypay-tokyo.html).
 // Starts from the Hokkaido list (trips/hokkaido.ts); every campaign re-checked on the official pages on 2026-12-01
 // and found unchanged for these days. The four 全盈+PAY offers below were added from their official pages that day.
-// Left out: 全盈新戶 10% and 全支付新戶 5% (only for people who never registered those wallets).
+// Left out: 全盈新戶 10% and 全支付新戶 5%, because the user already has both wallets.
 
 import { type Campaign, type FullNotice, type Plan, type Trip, feeWaiver } from '../types'
 import { hokkaido } from './hokkaido'
