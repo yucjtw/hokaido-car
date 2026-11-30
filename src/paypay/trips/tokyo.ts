@@ -79,13 +79,7 @@ const campaigns: Record<string, Campaign> = {
     capPeriod: 'month',
     fullPeriod: 'month',
     rounding: 'floor',
-    register: {
-      key: 'qy_spend12',
-      title: '全盈+PAY｜滿額享 12%',
-      how: '當月在全盈+PAY 付日本 PayPay 累積滿 NT$5,000 才有（官方沒寫滿額前的消費算不算，這裡只在勾選後計算）；不用登錄',
-      done: '已累積滿 NT$5,000',
-      missing: '本月未滿 NT$5,000',
-    },
+    monthMin: 5000,
     label: { wallet: '全盈+PAY', source: '錢包餘額或任一銀行帳戶', offer: '暢遊日本用全盈 滿額享12%' },
     budget: '每月總預算 NT$33,000，約 47 人拿滿；10 月在 10/10、11 月在 11/11 額滿，12 月很可能月初就沒有',
     link: QY_SPEND,
@@ -127,7 +121,7 @@ const plans: Plan[] = [
     wallet: '全盈+PAY',
     source: '錢包餘額或任一銀行帳戶（滿額 12%）',
     campaignIds: ['qy_spend12'],
-    tip: '能不能和筆筆 5.5% 同時拿官方沒寫，這裡分開列；用錢包餘額付是否免 1.5% 手續費也沒寫',
+    tip: '門檻算本月所有全盈+PAY 付款（含國泰、玉山帳戶那幾列）；12% 只算記在這列的付款，因為能不能和其他全盈活動同時拿官方沒寫。用錢包餘額付是否免 1.5% 手續費也沒寫',
   },
   {
     id: 'qy-any',

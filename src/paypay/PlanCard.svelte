@@ -160,6 +160,17 @@
         {#if c.minTxn}
           <p>單筆需 ≥ <b>{yenAtLeast(c.minTxn, rate)}</b>（NT${num(c.minTxn)}）</p>
         {/if}
+        {#if c.monthMin}
+          {#if st.monthLeft > 0}
+            <p>
+              {status.plan.wallet}本月累積滿 NT${num(c.monthMin)} 才有，還差 <b>{yenAtLeast(st.monthLeft, rate)}</b>（NT${num(
+                st.monthLeft,
+              )}）；跨過門檻那筆連同本月之前記在這裡的也一起算
+            </p>
+          {:else}
+            <p>{status.plan.wallet}本月已累積滿 NT${num(c.monthMin)}</p>
+          {/if}
+        {/if}
         {#if c.cap === undefined}
           <p>{c.budget}</p>
         {/if}

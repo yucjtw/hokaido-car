@@ -26,6 +26,12 @@ export interface Campaign {
   perTxn?: number
   /** Payment must be at least this many NT$. */
   minTxn?: number
+  /**
+   * Pays only after this wallet's payments in one calendar month add up to this many NT$ (any plan of the
+   * same wallet counts). The payment that reaches it also earns on the month's earlier payments made
+   * through plans with this campaign, as in the official example.
+   */
+  monthMin?: number
   /** Personal reward cap per `capPeriod`. */
   cap?: number
   capPeriod?: PeriodKind

@@ -37,10 +37,20 @@ export function isFull(c: Campaign, s: Settings, date: string): boolean {
  * Reward for one payment of `ntd`, from a campaign that pays on `date`. Logged payments
  * ignore the budget flags, because a payment made before the budget ran out still earned.
  */
-function rewardFor(c: Campaign, s: Settings, ntd: number, date: string, used: Used, ignoreFull: boolean) {
+function rewardFor(
+  c: Campaign,
+  s: Settings,
+  ntd: number,
+  date: string,
+  used: Used,
+  ignoreFull: boolean,
+  month: MonthSpend,
+  wallet: string,
+) {
   if (!ignoreFull && isFull(c, s, date)) return 0
   if (c.minTxn && ntd < c.minTxn) return 0
-  let r = (ntd * rateOf(c, s)) / 100
+  const base = monthBase(c, ntd, date, month, wallet)
+  let r = (base * rateOf(c, s)) / 100
   if (c.rounding === 'round') r = Math.round(r)
   if (c.rounding === 'floor') r = Math.floor(r)
   if (c.perTxn !== undefined) r = Math.min(r, c.perTxn)
@@ -48,14 +58,38 @@ function rewardFor(c: Campaign, s: Settings, ntd: number, date: string, used: Us
   return r
 }
 
+/** NT$ paid per `${wallet}:${month}`, and per `${campaignId}:${month}` before that campaign's `monthMin` was reached. */
+export interface MonthSpend {
+  wallet: Map<string, number>
+  pending: Map<string, number>
+}
+
+/** NT$ that a payment earns on: 0 below the monthly threshold, plus the month's earlier payments when it crosses. */
+function monthBase(c: Campaign, ntd: number, date: string, month: MonthSpend, wallet: string): number {
+  if (!c.monthMin) return ntd
+  const m = date.slice(0, 7)
+  const before = month.wallet.get(`${wallet}:${m}`) ?? 0
+  if (before >= c.monthMin) return ntd
+  if (before + ntd < c.monthMin) return 0
+  return (month.pending.get(`${c.id}:${m}`) ?? 0) + ntd
+}
+
+/** NT$ this wallet still has to pay this month before `c` pays; 0 when reached or not a threshold campaign. */
+export function monthLeft(c: Campaign, date: string, month: MonthSpend, wallet: string): number {
+  if (!c.monthMin) return 0
+  return Math.max(0, c.monthMin - (month.wallet.get(`${wallet}:${date.slice(0, 7)}`) ?? 0))
+}
+
 export interface Ledger {
   used: Used
+  month: MonthSpend
   /** Per entry id: reward per campaign id. */
   rewards: Map<string, Record<string, number>>
 }
 
 export function replay(entries: Entry[], s: Settings): Ledger {
   const used: Used = new Map()
+  const month: MonthSpend = { wallet: new Map(), pending: new Map() }
   const rewards = new Map<string, Record<string, number>>()
   const ordered = [...entries].sort((a, b) => a.date.localeCompare(b.date) || a.createdAt - b.createdAt)
   for (const e of ordered) {
@@ -63,14 +97,22 @@ export function replay(entries: Entry[], s: Settings): Ledger {
     if (!plan) continue
     const ntd = e.yen * s.rate
     const byCampaign: Record<string, number> = {}
+    const m = e.date.slice(0, 7)
+    const walletKey = `${plan.wallet}:${m}`
     for (const c of planCampaigns(plan, s, e.date)) {
-      const r = rewardFor(c, s, ntd, e.date, used, true)
+      const r = rewardFor(c, s, ntd, e.date, used, true, month, plan.wallet)
       byCampaign[c.id] = r
       if (c.cap !== undefined) used.set(capKey(c, e.date), (used.get(capKey(c, e.date)) ?? 0) + r)
+      if (c.monthMin) {
+        const key = `${c.id}:${m}`
+        const reached = (month.wallet.get(walletKey) ?? 0) + ntd >= c.monthMin
+        month.pending.set(key, reached ? 0 : (month.pending.get(key) ?? 0) + ntd)
+      }
     }
+    month.wallet.set(walletKey, (month.wallet.get(walletKey) ?? 0) + ntd)
     rewards.set(e.id, byCampaign)
   }
-  return { used, rewards }
+  return { used, month, rewards }
 }
 
 export interface CampaignStatus {
@@ -90,6 +132,8 @@ export interface CampaignStatus {
   reset: string | null
   /** NT$ per payment that reaches the per-payment cap. */
   perTxnSpend: number | null
+  /** NT$ the wallet still has to pay this month before a `monthMin` campaign pays. */
+  monthLeft: number
 }
 
 export interface PlanStatus {
@@ -145,12 +189,14 @@ export function planStatus(
       periodText: c.capPeriod ? periodLabel(c.capPeriod, periodKey(c.capPeriod, day)) : null,
       reset: c.capPeriod ? nextReset(c.capPeriod, day) : null,
       perTxnSpend: c.perTxn !== undefined ? c.perTxn / (rate / 100) : null,
+      monthLeft: monthLeft(c, day, ledger.month, plan.wallet),
     }
   })
 
   const active = statuses.filter((st) => !st.inactive && !st.full && st.remaining > 0)
-  // Without an amount typed, rank by what any payment earns; campaigns with a minimum only show in `large`.
-  const always = active.filter((st) => !st.campaign.minTxn)
+  // Without an amount typed, rank by what any payment earns; campaigns with a minimum only show in `large`,
+  // and a monthly threshold not yet reached shows on the campaign line.
+  const always = active.filter((st) => !st.campaign.minTxn && st.monthLeft === 0)
   const rate = always.reduce((sum, st) => sum + st.rate, 0)
   const feeRate = always.filter((st) => st.campaign.fee).reduce((sum, st) => sum + st.rate, 0)
 
@@ -168,7 +214,7 @@ export function planStatus(
     let fee = 0
     for (const st of statuses) {
       if (st.inactive) continue
-      const r = rewardFor(st.campaign, s, ntd, day, ledger.used, false)
+      const r = rewardFor(st.campaign, s, ntd, day, ledger.used, false, ledger.month, plan.wallet)
       if (st.campaign.fee) fee += r
       else reward += r
     }
