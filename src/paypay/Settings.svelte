@@ -54,24 +54,31 @@
 
 <section>
   <h2>個人條件</h2>
-  <label class="row">
-    <input type="checkbox" bind:checked={store.settings.taishinAutoDebit} onchange={save} />
-    <span>已設定台新帳戶自動扣繳（3.8%；未設定只有 1.3%）</span>
-  </label>
+  <div class="box" role="group">
+    <p class="box-title">台新 Pay+｜Pay著刷</p>
+    <p class="hint">有台新帳戶自動扣繳是 3.8%，沒有只有 1.3%</p>
+    <label class="period">
+      <input type="checkbox" bind:checked={store.settings.taishinAutoDebit} onchange={save} />
+      已設定台新帳戶自動扣繳
+    </label>
+  </div>
   {#each steps as r (r.key)}
-    <p class="row-title">{r.title}：{r.how}</p>
-    <div class="periods">
-      {#each tripPeriods('month') as month (month)}
-        {@const id = `${r.key}:${month}`}
-        <label class="period">
-          <input
-            type="checkbox"
-            checked={!!store.settings.registered[id]}
-            onchange={(e) => toggle(store.settings.registered, id, e.currentTarget.checked)}
-          />
-          {periodLabel('month', month)}{r.done}
-        </label>
-      {/each}
+    <div class="box" role="group">
+      <p class="box-title">{r.title}</p>
+      <p class="hint">{r.how}</p>
+      <div class="periods">
+        {#each tripPeriods('month') as month (month)}
+          {@const id = `${r.key}:${month}`}
+          <label class="period">
+            <input
+              type="checkbox"
+              checked={!!store.settings.registered[id]}
+              onchange={(e) => toggle(store.settings.registered, id, e.currentTarget.checked)}
+            />
+            {periodLabel('month', month)}{r.done}
+          </label>
+        {/each}
+      </div>
     </div>
   {/each}
 </section>
@@ -93,11 +100,11 @@
     </div>
     {#each g.campaigns as c (c.id)}
       {@const kind = c.fullPeriod!}
-      <fieldset>
-        <legend>
+      <div class="box" role="group">
+        <p class="box-title">
           {#if c.label}{c.label.wallet}<span class="sep">｜</span>{c.label.source}<span class="sep">｜</span
             >{c.label.offer}{:else}{c.name}{/if}
-        </legend>
+        </p>
         {#if c.sourceNote}<p class="hint">{c.sourceNote}</p>{/if}
         {#if c.noticeKeywords}<p class="notice">公告裡找：{c.noticeKeywords}</p>{/if}
         <p class="hint">
@@ -116,7 +123,7 @@
             </label>
           {/each}
         </div>
-      </fieldset>
+      </div>
     {/each}
   {/each}
 </section>
@@ -179,9 +186,6 @@
     color: var(--muted);
     font-size: 0.8125rem;
   }
-  .row-title {
-    font-size: 0.9375rem;
-  }
   .row {
     display: flex;
     align-items: center;
@@ -207,8 +211,8 @@
     flex: none;
     accent-color: var(--accent);
   }
-  fieldset {
-    margin: 0;
+  /* Plain boxes, not fieldset + legend: Safari draws a legend across the top border of a grid fieldset. */
+  .box {
     padding: 10px 12px;
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -216,8 +220,7 @@
     display: grid;
     gap: 6px;
   }
-  legend {
-    padding: 0 4px;
+  .box-title {
     font-weight: 600;
   }
   a {

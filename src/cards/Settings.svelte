@@ -53,14 +53,14 @@
 <section>
   <h2>我有的卡</h2>
   <p class="hint">只顯示勾選的卡。設定存在各自的手機，旅伴可以勾自己的卡。</p>
-  <fieldset class="owned">
+  <div class="box owned" role="group" aria-label="我有的卡">
     {#each cards as c (c.id)}
       <label class="period">
         <input type="checkbox" checked={!store.settings.hidden[c.id]} onchange={(e) => show(c.id, e.currentTarget.checked)} />
         {c.name}
       </label>
     {/each}
-  </fieldset>
+  </div>
 </section>
 
 <section>
@@ -68,8 +68,8 @@
   <p class="hint">沒勾的卡只算基本回饋；勾了才把加碼算進排序。</p>
   {#each required as c (c.id)}
     {@const req = c.requires!}
-    <fieldset>
-      <legend><a href={c.link} target="_blank" rel="noreferrer">{c.name}</a></legend>
+    <div class="box" role="group">
+      <p class="box-title"><a href={c.link} target="_blank" rel="noreferrer">{c.name}</a></p>
       <p class="hint">{req.how}</p>
       <div class="periods">
         {#if req.kind === 'monthly'}
@@ -95,7 +95,7 @@
           </label>
         {/if}
       </div>
-    </fieldset>
+    </div>
   {/each}
 </section>
 
@@ -155,8 +155,8 @@
     flex: none;
     accent-color: var(--accent);
   }
-  fieldset {
-    margin: 0;
+  /* Plain boxes, not fieldset + legend: Safari draws a legend across the top border of a grid fieldset. */
+  .box {
     padding: 10px 12px;
     border: 1px solid var(--line);
     border-radius: 10px;
@@ -164,8 +164,7 @@
     display: grid;
     gap: 6px;
   }
-  legend {
-    padding: 0 4px;
+  .box-title {
     font-weight: 600;
   }
   a {
